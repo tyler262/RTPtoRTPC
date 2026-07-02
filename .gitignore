@@ -1,0 +1,10 @@
+# MediaMTX release tarballs (see vendor/README.md if you want to commit them)
+vendor/*.tar.gz
+
+# Offline bundles
+dist/
+
+# Generated at install/apply time - never edited by hand
+mediamtx.yml
+
+__pycache__/

@@ -1,0 +1,63 @@
+# =============================================================================
+# Camera list for the RTSP relay
+# =============================================================================
+#
+# This is the ONLY file you need to edit day-to-day.
+#
+# On a deployed server this file lives at /etc/rtsp-relay/cameras.yml.
+# After changing it, apply it with:
+#
+#     sudo rtsp-relay-apply
+#
+# Existing viewers of unchanged cameras are NOT interrupted.
+#
+# Each camera becomes an RTSP stream at:
+#
+#     rtsp://<server-or-vip>:<rtsp_port>/<camera name>
+#
+# =============================================================================
+
+settings:
+  # Port the Android app / VLC connects to (rtsp://server:8554/<name>).
+  rtsp_port: 8554
+
+  # true  = start pulling a camera's multicast only while someone is watching
+  #         (saves server NIC bandwidth; first viewer waits ~1-2 s for startup)
+  # false = pull all cameras continuously (instant startup for every viewer)
+  # Can be overridden per camera with the same key.
+  on_demand: true
+
+  # If the server has multiple network interfaces and the camera multicast
+  # arrives on a specific one, put that interface's LOCAL IP address here
+  # (e.g. "10.20.0.11"). Leave empty to let the OS routing table decide.
+  interface_ip: ""
+
+  # Advanced: extra ffmpeg input arguments applied to every camera.
+  # Rarely needed; see docs/TROUBLESHOOTING.md before using.
+  extra_input_args: ""
+
+  # MediaMTX log verbosity: debug, info, warn or error.
+  log_level: info
+
+cameras:
+  # --- Normal case: self-describing multicast RTP (MPEG-TS), the kind that -----
+  # --- plays in VLC as rtp://ip:port with no extra files                   -----
+  - name: cam-01
+    source: rtp://239.10.10.1:5004
+
+  - name: cam-02
+    source: rtp://239.10.10.2:5004
+
+  # --- Camera that needs an SDP file (raw RTP that VLC alone can't open) ------
+  # Put the .sdp file in /etc/rtsp-relay/sdp/ (see sdp/example.sdp for a
+  # template and docs/TROUBLESHOOTING.md for how to write one).
+  #
+  # - name: old-cam-07
+  #   sdp: sdp/old-cam-07.sdp
+
+  # --- Per-camera overrides (all optional) -------------------------------------
+  #
+  # - name: lobby
+  #   source: rtp://239.10.10.9:5004
+  #   on_demand: false          # keep this one ingesting 24/7
+  #   input_args: ""            # extra ffmpeg input args for this camera only

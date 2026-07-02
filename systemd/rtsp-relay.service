@@ -1,0 +1,22 @@
+[Unit]
+Description=RTSP relay for camera streams (MediaMTX)
+Documentation=https://github.com/tyler262/RTPtoRTPC
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=rtsp-relay
+Group=rtsp-relay
+ExecStart=/usr/local/bin/mediamtx /etc/rtsp-relay/mediamtx.yml
+Restart=always
+RestartSec=2
+# Plenty of headroom for ~200 concurrent viewers plus per-camera ffmpeg ingest.
+LimitNOFILE=65536
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
